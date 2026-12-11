@@ -10,7 +10,7 @@ export function DetailView({ signal, history, loading, error, onBack }: DetailVi
   if (error || !signal) return <section className="detail"><button className="back-button" onClick={onBack}>← 목록으로</button><div className="notice danger-notice">{error || '상세 정보를 찾을 수 없어요.'}</div></section>
 
   const meta = statusMeta[signal.status]
-  const position = signal.observation_status && signal.latitude != null && signal.longitude != null
+  const position = (signal.observation_status || signal.source === 'dummy') && signal.latitude != null && signal.longitude != null
     ? [signal.latitude, signal.longitude] as [number, number]
     : null
   return <section className="detail">
@@ -23,7 +23,7 @@ export function DetailView({ signal, history, loading, error, onBack }: DetailVi
         <p>{signal.location}</p>
         <small className="source-label">
           {signal.observation_status && `${observationLabel[signal.observation_status]} · `}
-          {signal.source === 'dummy' ? 'API 미연결 · 더미 데이터' : (signal.source || '저장 정보')}
+          {signal.source === 'dummy' ? '시연용 가상 신호 데이터' : (signal.source || '저장 정보')}
         </small>
       </div>
     </div>

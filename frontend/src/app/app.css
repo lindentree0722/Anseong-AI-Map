@@ -9,7 +9,7 @@ html[data-theme="dark"] { color-scheme: dark; background: #000; }
 .app-layout { min-height: 100vh; }
 .app-layout--analysis { display: flex; align-items: stretch; }
 .app-layout--analysis > .app-content { flex: 1; min-width: 0; }
-.analysis-sidebar { --sidebar-bg: #111; --sidebar-fg: #f3f4f6; --sidebar-muted: #a0a6af; --sidebar-line: #393c42; --sidebar-hover: #242424; --sidebar-active: #303030; width: 238px; flex: 0 0 238px; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; padding: 26px 17px; background: var(--sidebar-bg); color: var(--sidebar-fg); border-right: 1px solid var(--sidebar-line); font: 14px/1.4 'Noto Sans KR', sans-serif; }
+.analysis-sidebar { --sidebar-bg: #111; --sidebar-fg: #f3f4f6; --sidebar-muted: #a0a6af; --sidebar-line: #393c42; --sidebar-hover: #242424; --sidebar-active: #303030; width: 238px; flex: 0 0 238px; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; padding: 26px 17px; background: var(--sidebar-bg); color: var(--sidebar-fg); border-right: 1px solid var(--sidebar-line); font: 14px/1.4 'Noto Sans KR', sans-serif; }
 .app-layout[data-theme="light"] .analysis-sidebar { --sidebar-bg: #f5f5f5; --sidebar-fg: #202124; --sidebar-muted: #62666c; --sidebar-line: #dedede; --sidebar-hover: #eaeaea; --sidebar-active: #e2e2e2; }
 .analysis-sidebar * { box-sizing: border-box; }
 .analysis-sidebar .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 38px; }

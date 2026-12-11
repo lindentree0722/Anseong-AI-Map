@@ -45,11 +45,24 @@ export function summarize(stores, center, radius) {
   return { count:n, density: n ? Math.round(n / (Math.PI * (radius / 1000) ** 2)) : 0,
     diversity: categories.length > 1 ? Math.round(entropy / Math.log(categories.length) * 100) : 0, counts }
 }
+export function intersectionAccessibility({ congestion, averageWait, averageSpeed }) {
+  const available = value => Number.isFinite(value) && value >= 0
+  const clamp = value => Math.max(0, Math.min(1, value))
+  const components = [
+    { label: '혼잡도', value: congestion, unit: '점', score: 1 - clamp(congestion / 100) },
+    { label: '평균 대기시간', value: averageWait, unit: '초', score: 1 - clamp(averageWait / 120) },
+    { label: '평균 통행속도', value: averageSpeed, unit: 'km/h', score: clamp(averageSpeed / 40) },
+  ].filter(metric => available(metric.value))
+  if (!components.length) return null
+  const score = Math.round(100 * components.reduce((total, metric) => total + metric.score, 0) / components.length)
+  return { score, components }
+}
+
 export function recommend(stores, center, radius, access) {
   const list = within(stores, center, radius), counts = countBy(list), total = list.length || 1
   const cats = [...new Set([...BASELINE,...stores.map(s => s.cat)])], ideal = 1 / cats.length
   return cats.map(cat => {
     const n = counts[cat] || 0, share = n / total, gap = Math.max(0, 1 - share / ideal)
-    return {cat,n,pct:Math.round(share * 100),score:Math.round(gap * 70 + access * .3),scope:list.length}
+    return {cat,n,pct:Math.round(share * 100),score:Math.round(access == null ? gap * 100 : gap * 70 + access * .3),scope:list.length}
   }).sort((a,b) => b.score - a.score).slice(0,3)
 }

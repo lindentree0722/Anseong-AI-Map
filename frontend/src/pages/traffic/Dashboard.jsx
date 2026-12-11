@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, Gauge, MapPin, Radio, RefreshCw, Search, SlidersHorizontal, TrafficCone } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import MetricCard from "./components/MetricCard";
 import TrafficMap from "./components/TrafficMap";
 import DiagnosisPanel from "./components/DiagnosisPanel";
@@ -16,7 +17,23 @@ function seoulTime(value) {
 
 export default function Dashboard() {
   const [overview, setOverview] = useState(null);
-  const [selectedId, setSelectedId] = useState("ANS-001");
+  const [params, setParams] = useSearchParams();
+  const selectedId = params.get("intersectionId");
+  const requestedSource = params.get("trafficSource");
+  const mode = requestedSource === "sample" || requestedSource === "observed" ? requestedSource : undefined;
+
+  function selectIntersection(id) {
+    if (id === selectedId) return;
+    const next = new URLSearchParams(params);
+    if (id) {
+      next.set("intersectionId", id);
+      if (overview) next.set("trafficSource", overview.dataStatus);
+    } else {
+      next.delete("intersectionId");
+      next.delete("trafficSource");
+    }
+    setParams(next);
+  }
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -27,19 +44,21 @@ export default function Dashboard() {
     const request = new AbortController();
     setLoading(true);
     setError(false);
-    fetchTrafficOverview(request.signal)
+    fetchTrafficOverview(request.signal, mode)
       .then(result => { if (!request.signal.aborted) setOverview(result); })
       .catch(() => { if (!request.signal.aborted) setError(true); })
       .finally(() => { if (!request.signal.aborted) setLoading(false); });
     return () => request.abort();
-  }, [revision]);
+  }, [mode, revision]);
 
   const filtered = useMemo(() => {
     if (!overview) return [];
     return overview.intersections.filter(x => x.name.includes(query) || x.area.includes(query));
   }, [overview, query]);
 
-  const selected = filtered.find(x => x.id === selectedId) || filtered[0];
+  const selected = selectedId
+    ? mode && overview?.dataStatus !== mode ? undefined : overview?.intersections.find(x => x.id === selectedId)
+    : overview?.intersections.find(x => x.id === "ANS-001") ?? overview?.intersections[0];
   const sample = overview?.dataStatus === "sample";
 
   const summary = overview?.summary;
@@ -66,12 +85,16 @@ export default function Dashboard() {
         <div className="panel map-section">
           <div className="panel-heading"><div><div className="eyebrow">INTERSECTION MONITORING</div><h2>교차로 교통 현황</h2></div><span className="count-label">{filtered.length}개 지점</span></div>
           <div className="map-search"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="교차로 또는 지역 검색"/></div>
-          <TrafficMap intersections={filtered} selectedId={selected?.id} onSelect={setSelectedId}/>
-          <div className="intersection-list">{!filtered.length && <p role="status">{overview.intersections.length ? "검색 결과가 없습니다." : "조회된 교통 지점이 없습니다."}</p>}{filtered.map(x => <button key={x.id} onClick={() => setSelectedId(x.id)} className={`intersection-row ${selected?.id === x.id ? "chosen" : ""}`}><span className={`mini-status ${x.congestion == null ? "unknown-bg" : x.congestion >= 75 ? "red-bg" : x.congestion >= 50 ? "yellow-bg" : "green-bg"}`}/><span className="intersection-name"><b>{x.name}</b><small>{x.area}</small></span><span className="intersection-wait">{display(x.averageWait, "초")}<small>대기시간</small></span><span className={`status-pill ${x.congestion == null ? "" : x.congestion >= 75 ? "red" : x.congestion >= 50 ? "yellow" : "green"}`}>{x.status ?? "자료 없음"}</span></button>)}</div>
+          <TrafficMap intersections={filtered} selectedId={selected?.id} onSelect={selectIntersection}/>
+          <div className="intersection-list">{!filtered.length && <p role="status">{overview.intersections.length ? "검색 결과가 없습니다." : "조회된 교통 지점이 없습니다."}</p>}{filtered.map(x => <button key={x.id} onClick={() => selectIntersection(x.id)} aria-pressed={selected?.id === x.id} className={`intersection-row ${selected?.id === x.id ? "chosen" : ""}`}><span className={`mini-status ${x.congestion == null ? "unknown-bg" : x.congestion >= 75 ? "red-bg" : x.congestion >= 50 ? "yellow-bg" : "green-bg"}`}/><span className="intersection-name"><b>{x.name}</b><small>{x.area}</small></span><span className="intersection-wait">{display(x.averageWait, "초")}<small>대기시간</small></span><span className={`status-pill ${x.congestion == null ? "" : x.congestion >= 75 ? "red" : x.congestion >= 50 ? "yellow" : "green"}`}>{x.status ?? "자료 없음"}</span></button>)}</div>
         </div>
 
         <div className="right-column">
-          {selected && <DiagnosisPanel item={selected} diagnosis={selected.diagnosis}/>}
+          {selectedId && !selected && <div className="panel" role="status">
+            <p>선택한 지점의 교통 자료가 없습니다.</p>
+            <button type="button" onClick={() => selectIntersection(null)}>선택 초기화</button>
+          </div>}
+          {selected && <DiagnosisPanel item={selected} source={overview.dataStatus} diagnosis={selected.diagnosis}/>}
           {selected && <section className="panel selected-stats"><div className="panel-heading"><div><div className="eyebrow">SELECTED INTERSECTION</div><h2>{selected.name}</h2></div><SlidersHorizontal size={18}/></div>
             <div className="selected-stat-grid"><div><small>교통량</small><b>{display(selected.trafficVolume, selected.trafficVolumeUnit === "vehicles/hour" ? "대/시간" : `대/${selected.aggregationIntervalSeconds}초`)}</b></div><div><small>평균 속도</small><b>{display(selected.averageSpeed, " km/h")}</b></div><div><small>혼잡도</small><b>{display(selected.congestion, "/100")}</b></div><div><small>녹색 신호 비율</small><b>{display(selected.greenRatio == null ? null : Math.round(selected.greenRatio * 100), "%")}</b></div></div>
           <p className="small-note">관측 시각 {seoulTime(selected.observedAt)}</p></section>}

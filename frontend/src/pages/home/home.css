@@ -75,3 +75,7 @@
 .page-home .hero { min-height: 100svh; }
 .page-home .s { scroll-margin-top: 70px; }
 .page-home .grid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+
+.page-home .bar-scrolled { background: rgba(13, 18, 27, .94); backdrop-filter: blur(12px); }
+.page-home .bar-scrolled .abtn { background: #fff; color: #18202c; }
+.page-home .bar-scrolled .abtn:hover { background: #e1eaf7; }

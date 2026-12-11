@@ -5,11 +5,13 @@ import image2 from '../../assets/home/image-3.png'
 import image3 from '../../assets/home/image-4.png'
 import seoulCommercialImage from '../../assets/home/seoul-ai-commercial-analysis.jpg'
 export default function HomePage() {
+  const headerRef = useRef<HTMLDivElement>(null)
   const roadRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     function update() {
+      headerRef.current?.classList.toggle('bar-scrolled', window.scrollY > 20)
       const p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.85), 0), 1)
       if (roadRef.current) {
         roadRef.current.style.opacity = String(1 - p)
@@ -25,10 +27,9 @@ export default function HomePage() {
   return <div className="page-home">
 <div className="bg" id="bgMap" ref={mapRef} aria-hidden="true"></div>
 <div className="bg" id="bgRoad" ref={roadRef} aria-hidden="true"></div>
-<div className="bar">
+<div className="bar" ref={headerRef}>
  <a className="logo" href="#" aria-label="안성시"><img src={image2} alt="안성맞춤도시 안성 City of Masters" /></a>
  <div className="acts">
-  <button type="button" className="abtn" id="btnLogin" disabled title="로그인 기능은 준비 중입니다"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.2" r="2.8"/><path d="M2.5 14c.6-3 3-4.4 5.5-4.4s4.9 1.4 5.5 4.4"/></svg>로그인</button>
   <Link className="abtn" to="/signals"><svg viewBox="0 0 16 16"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5V14"/></svg>지도로 이동</Link>
  </div>
 </div>
@@ -47,22 +48,27 @@ export default function HomePage() {
  <h2 className="sec">필요한 정보를 빠르게<br />살펴보세요</h2>
  <div className="grid">
   <article className="card">
-   <h3>이동 데이터를 읽는 방법</h3>
-   <p>시간대·요일·구간별 이동 흐름을 살펴 혼잡 구간과 보행·대중교통 접점을 함께 파악합니다.</p>
-   <ul><li>시간대별 이동 흐름</li><li>구간별 혼잡 변화</li><li>신호등 신호 분석</li><li>상권 데이터 분석</li></ul>
+   <h3>교차로 교통과 신호 확인</h3>
+   <p>교차로별 차량 통행량·혼잡도·속도·신호 대기시간을 확인할 수 있습니다. 지표의 제공 여부와 출처는 화면에 표시됩니다.</p>
+   <ul><li>교차로 교통 현황과 신호 상세</li><li>시간대별 교통량과 가상 신호 대기시간</li></ul>
    <Link to="/signals?view=optimizer">교통량 분석 보기 →</Link>
   </article>
   <article className="card">
    <div className="tag">상권 현황 안내 분석 서비스</div>
    <div className="eyebrow" style={{"marginBottom": "6px"}}>보행·방문상권 변화</div>
-   <h3>생활 상권의 변화를 읽는 방법</h3>
-   <p>유동인구·매출·점포 변화와 생활권 특성을 함께 비교해 상권의 활력과 변화를 주기 위한 방법을 모색합니다.</p><Link to="/commercial">상권 분석 보기 →</Link>
+   <h3>공실 후보와 주변 상권 확인</h3>
+   <p>공실 후보 주변의 업종 분포를 확인하고, 공급 공백과 접근성 등을 반영한 규칙 기반 업종 추천을 볼 수 있습니다.</p><Link to="/commercial">상권 분석 보기 →</Link>
+  </article>
+  <article className="card">
+   <h3>가상 교차로 경로 비교</h3>
+   <p>출발지·도착지·시간대를 골라 가상 도로망의 통행시간과 신호 대기시간을 비교합니다.</p>
+   <Link to="/routes">멈춤 없는 길 보기 →</Link>
   </article>
  </div>
 </section>
 
 <section className="s" id="evidence">
- <div className="eyebrow">EVIDENCE · 2026. 10. 31.</div>
+ <div className="eyebrow">EVIDENCE · 외부 참고 사례</div>
  <h2 className="sec">근거자료<br />교통환경 개선을 통한 상권 활성화 방안</h2>
  <div className="stats">
   <div className="stat"><small>청량리 청과물시장 · 2024. 12.</small><b>150m → 50m</b><span>정류소 직결 횡단보도로 중앙정류소까지 보행거리 최대 100m 단축, 반대방향 205m → 25m</span></div>
@@ -87,7 +93,7 @@ export default function HomePage() {
   <div><b>4. 상권 성과</b>누적 효과로 유동인구·매출 증가</div>
   <div><b>5. 환류</b>AI 상권분석으로 효과 측정, 위기 선제 대응</div>
  </div>
- <p className="refs" style={{"marginTop": "14px"}}>안성맞춤 AI는 위 자료를 근거로 하여 안성시의 교통과 상권을 개선하기 위한 방안을 생각해냅니다.</p>
+ <p className="refs" style={{"marginTop": "14px"}}>위 수치는 서울의 외부 참고 사례입니다. 안성시 관측값과 이 서비스의 계산 결과는 각 분석 화면에서 확인할 수 있습니다.</p>
 
  <h3 className="sub">제언</h3>
  <ol className="rec">
@@ -101,7 +107,8 @@ export default function HomePage() {
 
  <h3 className="sub">유의사항</h3>
  <div className="note"><ul>
-  <li>해당 사이트는 공공 api와 공공 실측 데이터를 사용하였습니다.</li>
+  <li>화면마다 수집 자료, 샘플·가상 데이터 또는 자료 없음 상태를 표시합니다. 배포 환경에 따라 제공되는 자료가 다를 수 있습니다.</li>
+  <li>가상 경로의 소요시간과 규칙 기반 업종 점수는 각각 비교 시연과 후보 검토용입니다.</li>
   <li>연세로 수치는 2020년 보도 기준이며 현재와 다를 수 있습니다.</li>
   <li>교통 개선과 매출 증가의 인과관계는 다른 요인의 영향을 배제하기 어렵습니다.</li>
   <li>AI 상권분석 내용은 2차 요약 자료에 근거하므로 서울시 공식 발표로 확인이 필요합니다.</li>

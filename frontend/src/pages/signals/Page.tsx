@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SignalDashboard from '../traffic/Page'
@@ -7,7 +8,7 @@ import { TrafficOptimizer } from './components/TrafficOptimizer'
 import { SampleWaitTimes } from './components/SampleWaitTimes'
 import type { Signal, SignalHistory, SignalStatus } from './components/signal-utils'
 import { api } from './lib/api'
-import { getDummySignalDetail, getDummySignalList, readJson, validateList, validateDetail } from './lib/responses.mjs'
+import { getDummySignalDetail, getDummySignalList, getSampleSignalAtIntersection, readJson, validateList, validateDetail } from './lib/responses.mjs'
 import { loadApiOrDummy } from '../../lib/api-fallback.mjs'
 import './signals.css'
 type Filter = 'all' | Exclude<SignalStatus, 'unknown'>
@@ -28,9 +29,21 @@ export default function SignalsPage() {
   const requestedView = searchParams.get('view')
   const { value: view, heading } = views.find(item => item.value === requestedView) ?? views[0]
 
+  const intersectionId = searchParams.get('intersectionId')
+  const linkedDetail = view === 'signals' && searchParams.get('detail') === 'intersection'
+  const linkedSignal = linkedDetail && searchParams.get('trafficSource') === 'sample'
+    ? getSampleSignalAtIntersection(intersectionId) : null
+
+  function closeLinkedDetail() {
+    const params = new URLSearchParams(searchParams)
+    params.delete('detail')
+    setSearchParams(params)
+  }
+
   function selectView(value: (typeof views)[number]['value']) {
     if (value === view) return
     const params = new URLSearchParams(searchParams)
+    params.delete('detail')
     if (value === 'dashboard') params.delete('view')
     else params.set('view', value)
     setSearchParams(params)
@@ -53,7 +66,7 @@ export default function SignalsPage() {
   const selectedIsDummy = selected?.source === 'dummy'
 
   useEffect(() => {
-    if (view !== 'signals') return
+    if (view !== 'signals' || linkedDetail) return
     const controller = new AbortController()
     setLoading(true); setError('')
     const timer = window.setTimeout(async () => {
@@ -85,7 +98,7 @@ export default function SignalsPage() {
       } finally { if (!controller.signal.aborted) setLoading(false) }
     }, 160)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [view, query, filter, refresh, offset])
+  }, [view, linkedDetail, query, filter, refresh, offset])
 
   useEffect(() => {
     if (!dataProxyUrl) return
@@ -106,7 +119,7 @@ export default function SignalsPage() {
   }, [])
 
   useEffect(() => {
-    if (view !== 'signals' || selectedId === undefined) return
+    if (view !== 'signals' || linkedDetail || selectedId === undefined) return
     const controller = new AbortController()
     setHistory([]); setDetailError(''); setDetailLoading(true)
     async function load() {
@@ -123,24 +136,24 @@ export default function SignalsPage() {
     }
     void load()
     return () => controller.abort()
-  }, [view, selectedId, selectedIsDummy, detailRefresh])
+  }, [view, linkedDetail, selectedId, selectedIsDummy, detailRefresh])
 
   useEffect(() => {
-    if (view !== 'signals') return
+    if (view !== 'signals' || linkedDetail) return
     const timer = window.setInterval(() => {
       if (selectedId === undefined) setRefresh(value => value + 1)
       else setDetailRefresh(value => value + 1)
     }, 120000)
     return () => window.clearInterval(timer)
-  }, [view, selectedId])
+  }, [view, linkedDetail, selectedId])
   const openDetail = (item: Signal) => setSelected(item)
   const resultLabel = useMemo(() => query.trim() ? `“${query.trim()}” 검색 결과` : '신호등 현황', [query])
   return <div className="page-signals"><div className="app-shell">
     <header className="hero">
       <div className="container">
         <h1>{heading}</h1>
-        {view === 'signals' && <>
-          <label className="search-box"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => { setQuery(event.target.value); setOffset(0) }} placeholder="지역, 교차로 이름 또는 ID 검색" aria-label="지역 검색" autoComplete="off" /><kbd>⌘ K</kbd></label>
+        {view === 'signals' && !linkedDetail && <>
+          <label className="search-box"><Search size={18} aria-hidden="true" /><input value={query} onChange={(event) => { setQuery(event.target.value); setOffset(0) }} placeholder="지역, 교차로 이름 또는 ID 검색" aria-label="지역 검색" autoComplete="off" /><kbd>⌘ K</kbd></label>
           <p className="data-note">{syncNote}</p>
         </>}
         <nav className="app-tabs" aria-label="신호 진단 기능">
@@ -149,7 +162,10 @@ export default function SignalsPage() {
       </div>
     </header>
     <main className={view === 'dashboard' ? undefined : 'container content'}>
-      {view === 'dashboard' ? <SignalDashboard /> : view === 'waits' ? <SampleWaitTimes /> : view === 'optimizer' ? <TrafficOptimizer /> : selected ? <><button className="back-button" onClick={() => setDetailRefresh(v => v + 1)} disabled={detailLoading}>상세 다시 조회</button><DetailView signal={selected} history={history} loading={detailLoading} error={detailError} onBack={() => setSelected(null)} /></> : <>
+      {view === 'dashboard' ? <SignalDashboard /> : view === 'waits' ? <SampleWaitTimes /> : view === 'optimizer' ? <TrafficOptimizer /> : linkedDetail ? <>
+        {linkedSignal ? <DetailView signal={linkedSignal.signal} history={linkedSignal.history} loading={false} error="" onBack={closeLinkedDetail} />
+          : <><button type="button" className="back-button" onClick={closeLinkedDetail}>← 목록으로</button><p role="status">이 교차로와 대응하는 신호 자료가 없습니다.</p></>}
+      </> : selected ? <><button className="back-button" onClick={() => setDetailRefresh(v => v + 1)} disabled={detailLoading}>상세 다시 조회</button><DetailView signal={selected} history={history} loading={detailLoading} error={detailError} onBack={() => setSelected(null)} /></> : <>
         <section className="results-head"><div><p className="eyebrow">신호등 조회</p><h2>{resultLabel}</h2></div><span className="result-count tabular">{loading ? '조회 중' : `${items.length}곳 / ${total.toLocaleString()}건`}</span></section>
         <nav className="filter-tabs" aria-label="신호 상태 필터">{filters.map((item) => <button type="button" key={item.value} className={filter === item.value ? 'active' : ''} onClick={() => { setFilter(item.value); setOffset(0) }}>{item.label}</button>)}</nav>
         <button className="back-button" onClick={() => setRefresh(v => v + 1)} disabled={loading}>다시 조회</button><SignalList items={items} loading={loading} error={error} hasQuery={Boolean(query.trim())} onSelect={openDetail} />

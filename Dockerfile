@@ -1,9 +1,10 @@
 FROM node:22-bookworm-slim AS frontend
-WORKDIR /build
+WORKDIR /build/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/index.html frontend/vite.config.ts frontend/tsconfig.json ./
 COPY frontend/src ./src
+COPY backend/data/traffic-sample.json /build/backend/data/traffic-sample.json
 RUN npm run build
 
 FROM debian:bookworm-slim
@@ -16,6 +17,6 @@ COPY backend/pyproject.toml backend/uv.lock backend/README.md ./backend/
 RUN uv sync --project backend --locked --no-dev --no-install-project --python 3.15.0b3
 COPY backend/*.py ./backend/
 COPY backend/data/*-sample.json ./backend/data/
-COPY --from=frontend /build/dist ./frontend/dist
+COPY --from=frontend /build/frontend/dist ./frontend/dist
 
 CMD ["sh", "-c", "exec backend/.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port \"${PORT:-10000}\""]

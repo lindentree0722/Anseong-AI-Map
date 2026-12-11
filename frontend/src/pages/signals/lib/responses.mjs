@@ -1,3 +1,5 @@
+import { sampleIntersection } from '../../../lib/intersections.mjs'
+
 export async function readJson(response) {
   if (!response.ok) throw new Error(`신호 API 요청 실패 (HTTP ${response.status}). 서버 연결을 확인해 주세요.`)
   try { return await response.json() } catch { throw new Error('신호 API가 JSON 응답을 반환하지 않았습니다.') }
@@ -14,18 +16,29 @@ export function validateDetail(data) {
   return data
 }
 
-const dummySignals = [
-  {id:1,source:'dummy',intersection_id:'ANS-001',name:'안성시청 사거리',location:'안성시 봉산동',status:'red',remaining_seconds:38,updated_at:'2026-11-18T20:00:00+09:00'},
-  {id:2,source:'dummy',intersection_id:'ANS-002',name:'공도 터미널 교차로',location:'안성시 공도읍',status:'yellow',remaining_seconds:4,updated_at:'2026-11-18T20:00:00+09:00'},
-  {id:3,source:'dummy',intersection_id:'ANS-003',name:'중앙대입구 교차로',location:'안성시 대덕면',status:'green',remaining_seconds:27,updated_at:'2026-11-18T20:00:00+09:00'},
-  {id:4,source:'dummy',intersection_id:'ANS-005',name:'한경국립대 교차로',location:'안성시 중앙동',status:'red',remaining_seconds:19,updated_at:'2026-11-18T20:00:00+09:00'},
-]
+const dummySignals = /** @type {const} */ ([
+  { id: 1, intersectionId: 'ANS-001', status: 'red', seconds: 38 },
+  { id: 2, intersectionId: 'ANS-002', status: 'yellow', seconds: 4 },
+  { id: 3, intersectionId: 'ANS-003', status: 'green', seconds: 27 },
+  { id: 4, intersectionId: 'ANS-005', status: 'red', seconds: 19 },
+]).map(({ id, intersectionId, status, seconds }) => {
+  const intersection = sampleIntersection(intersectionId)
+  if (!intersection) throw new Error('샘플 교차로 위치가 등록되지 않았습니다: ' + intersectionId)
+  const { name, area, position: [latitude, longitude] } = intersection
+  return { id, source: 'dummy', intersection_id: intersectionId, name, location: '안성시 ' + area,
+    latitude, longitude, status, remaining_seconds: seconds, updated_at: '2026-11-18T20:00:00+09:00' }
+})
+
+export function getSampleSignalAtIntersection(intersectionId) {
+  const signal = dummySignals.find(item => item.intersection_id === intersectionId)
+  return signal ? getDummySignalDetail(signal.id) : null
+}
 
 export function getDummySignalList(query = '', status = 'all') {
   const keyword = query.trim().toLowerCase()
   const items = dummySignals.filter(item =>
     (status === 'all' || item.status === status) &&
-    (!keyword || `${item.name} ${item.location} ${item.id}`.toLowerCase().includes(keyword))
+    (!keyword || `${item.name} ${item.location} ${item.intersection_id} ${item.id}`.toLowerCase().includes(keyword))
   )
   return { items, total: items.length }
 }
@@ -33,7 +46,7 @@ export function getDummySignalList(query = '', status = 'all') {
 export function getDummySignalDetail(id) {
   const signal = dummySignals.find(item => item.id === Number(id))
   if (!signal) throw new Error('더미 신호 정보를 찾을 수 없습니다.')
-  const statuses = ['green', 'yellow', 'red']
+  const statuses = /** @type {const} */ (['green', 'yellow', 'red'])
   return {
     signal,
     history: statuses.map((status, index) => ({

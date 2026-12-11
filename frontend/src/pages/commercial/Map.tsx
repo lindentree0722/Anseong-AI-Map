@@ -19,12 +19,12 @@ export default function CommercialMap({center,radius,stores,vacs,hidden,colors,s
     if (!container.current) return
     const instance = L.map(container.current).setView([37.008,127.2797],15)
     map.current = instance
-    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'}).addTo(instance)
-    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'})
+    const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'})
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(instance)
     const onError = () => setTileError(true)
     street.on('tileerror',onError); osm.on('tileerror',onError)
     instance.on('baselayerchange', () => setTileError(false))
-    L.control.layers({'Esri 거리지도':street,'OpenStreetMap':osm}).addTo(instance)
+    L.control.layers({'OpenStreetMap':osm,'Esri 거리지도':street}).addTo(instance)
     const observer = new ResizeObserver(() => instance.invalidateSize({pan:false}))
     observer.observe(container.current)
     return () => { observer.disconnect(); instance.remove(); map.current = null }
@@ -40,6 +40,7 @@ export default function CommercialMap({center,radius,stores,vacs,hidden,colors,s
     const instance = map.current
     if (!instance) return
     const layer = L.layerGroup().addTo(instance)
+    instance.panTo([center.lat,center.lng], {animate:false})
     const area = L.circle([center.lat,center.lng],{radius,color:'#2563eb',weight:1,fillOpacity:.05}).addTo(layer)
     L.circleMarker([center.lat,center.lng],{radius:5,color:'#2563eb',fillOpacity:1}).addTo(layer).bringToBack()
     area.bringToBack()
