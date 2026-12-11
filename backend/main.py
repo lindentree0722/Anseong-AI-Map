@@ -144,6 +144,7 @@ if (FRONTEND_DIST / "assets").is_dir():
 @app.get("/", include_in_schema=False)
 @app.get("/traffic", include_in_schema=False)
 @app.get("/signals", include_in_schema=False)
+@app.get("/routes", include_in_schema=False)
 @app.get("/commercial", include_in_schema=False)
 def frontend() -> FileResponse:
     index = FRONTEND_DIST / "index.html"

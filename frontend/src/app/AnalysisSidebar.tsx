@@ -1,4 +1,4 @@
-import { Activity, Gauge, Home, MapPin, Settings } from 'lucide-react'
+import { Activity, Home, MapPin, Route, Settings } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import cityLogo from '../assets/anseong-city-logo.png'
 
@@ -19,8 +19,8 @@ export default function AnalysisSidebar() {
       <NavLink to="/commercial" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
         <MapPin size={17} aria-hidden="true" /><span className="nav-label">상권 분석</span><span className="nav-count">03</span>
       </NavLink>
-      <NavLink to="/traffic" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-        <Gauge size={17} aria-hidden="true" /><span className="nav-label">신호 진단 대시보드</span><span className="nav-count">04</span>
+      <NavLink to="/routes" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+        <Route size={17} aria-hidden="true" /><span className="nav-label">멈춤 없는 길</span><span className="nav-count">04</span>
       </NavLink>
     </nav>
     <NavLink to="/settings" className={({ isActive }) => `nav-item settings-link${isActive ? ' active' : ''}`}>

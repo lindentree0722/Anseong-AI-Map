@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Clock3, Gauge, MapPin, Radio, RefreshCw, Search, SlidersHorizontal, TrafficCone } from "lucide-react";
 import MetricCard from "./components/MetricCard";
 import TrafficMap from "./components/TrafficMap";
-import RoutePlanner from "./components/RoutePlanner";
 import DiagnosisPanel from "./components/DiagnosisPanel";
 import { TrafficChart, WaitChart } from "./components/TrafficChart";
 import { fetchTrafficOverview } from "./services/trafficService";
@@ -15,7 +14,7 @@ function seoulTime(value) {
   return new Date(value).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
 }
 
-export default function App() {
+export default function Dashboard() {
   const [overview, setOverview] = useState(null);
   const [selectedId, setSelectedId] = useState("ANS-001");
   const [query, setQuery] = useState("");
@@ -45,18 +44,16 @@ export default function App() {
 
   const summary = overview?.summary;
 
-  if (error) return <main className="loading" role="alert">교통 정보를 불러오지 못했습니다. <button onClick={load}>다시 시도</button></main>;
-  if (loading || !overview) return <main className="loading" role="status">교통 정보를 불러오는 중입니다…</main>;
+  if (error) return <div className="loading" role="alert">교통 정보를 불러오지 못했습니다. <button onClick={load}>다시 시도</button></div>;
+  if (loading || !overview) return <div className="loading" role="status">교통 정보를 불러오는 중입니다…</div>;
 
   return <div className="app-shell">
-    <main className="main-content">
-      <header className="topbar"><div><div className="breadcrumb">안성맞춤 AI <span>/</span> 교통 분석</div><h1>신호 진단 대시보드</h1></div>
+    <div className="main-content">
+      <header className="topbar"><div><h2>교차로 진단 개요</h2></div>
         <div className="top-actions"><span className="source-badge"><Radio size={14}/> {sample ? "가상 데이터" : "실측 데이터"}</span><button className="icon-button" onClick={load} title="새로고침"><RefreshCw size={17}/></button></div>
       </header>
 
       <section className="welcome-row"><div><h2>안성시 교통 흐름을 한눈에 분석합니다.</h2><p>교차로별 교통량과 대기시간을 확인하고 개선 검토 구간을 찾아보세요.</p></div><div className="updated"><Clock3 size={14}/> 자료 생성 {seoulTime(overview.generatedAt)}</div></section>
-
-      <RoutePlanner />
 
       <section className="metric-grid">
         <MetricCard label="분석 교차로" value={summary.count} unit="개" hint="조회된 지점" icon={MapPin}/>
@@ -87,6 +84,6 @@ export default function App() {
       </section>
 
       <footer className="footer-note"><span>ⓘ 데이터 안내</span> {overview.source} · {sample ? "위치와 교통 지표는 시연용 예시입니다." : "구간 속도는 제공기관 수집값입니다."}</footer>
-    </main>
+    </div>
   </div>;
 }

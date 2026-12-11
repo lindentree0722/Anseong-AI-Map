@@ -16,7 +16,7 @@ def test_unified_routes(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "FRONTEND_DIST", tmp_path, raising=False)
     (tmp_path / "index.html").write_text("<html>Vite build</html>", encoding="utf-8")
     with TestClient(main.app) as client:
-        for path in ("/", "/traffic", "/signals", "/commercial"):
+        for path in ("/", "/traffic", "/signals", "/routes", "/commercial"):
             response = client.get(path)
             assert response.status_code == 200
             assert response.text == "<html>Vite build</html>"

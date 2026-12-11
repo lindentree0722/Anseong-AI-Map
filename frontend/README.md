@@ -23,9 +23,9 @@ npm run build
 | URL | 화면 | 원본 |
 | --- | --- | --- |
 | `/` | 소개·홈 | itro-page.sihyung · 769e33c |
-| `/signals` | 신호 현황·상세·교통량 분석 | 신호-진단 · d54dce5 |
+| `/signals` | 교차로 진단 대시보드·신호 현황·교통량 분석·가상 대기시간 | 신호-진단 · d54dce5 / 정현수 · 4338771 |
 | `/commercial` | 상권 지도·공실 후보·업종 추천 | anseong-sangkwon-(1234-홍기성) · e2fc4ac |
-| `/traffic` | 교통 대시보드 | 정현수 · 4338771 |
+| `/routes` | 멈춤 없는 길·경로 비교 | 교통 대시보드의 경로 비교 |
 
 각 페이지는 지연 로딩합니다. 페이지 전용 CSS 선택자와 변수를 분리해 화면 이동 시 스타일이 섞이지 않게 했습니다. 소개·상권 HTML은 React 컴포넌트로 전환했으며 iframe을 사용하지 않습니다.
 
@@ -66,15 +66,15 @@ npm run build
 
 신호 진단 원본의 Pretendard/Geist 폰트 바이너리가 없어 시스템 대체 글꼴을 사용합니다. 소개·교통 화면의 Google Fonts와 지도 타일은 외부 연결에 의존합니다. 소개의 로그인은 미구현 상태로 표시합니다.
 
-교통 대시보드는 `frontend/src/pages/traffic`에 통합했습니다. 로컬 백엔드를 8000번 포트에서 실행하면 `/traffic` 화면이 `/api/traffic/overview`를 통해 진단 결과를 읽습니다.
+신호 진단의 대시보드는 `/api/traffic/overview`에서 진단 결과를 읽습니다. 이전 `/traffic` 주소는 `/signals`로 연결됩니다.
 
-‘멈춤 없는 길 · 경로 비교’에서 가상 교차로 두 곳과 시간대를 골라 경로를 비교할 수 있습니다. 후보를 선택하면 지도에서 해당 경로가 강조되고 구간 통행시간, 가상 신호 대기시간, 추정 구간 수가 표시됩니다.
+‘멈춤 없는 길’ (`/routes`)에서 가상 교차로 두 곳과 시간대를 골라 경로를 비교할 수 있습니다. 후보를 선택하면 지도에서 해당 경로가 강조되고 구간 통행시간, 가상 신호 대기시간, 추정 구간 수가 표시됩니다.
 
 샘플 데이터와 진단 규칙은 `backend/data/traffic-sample.json`과 `backend/traffic.py`에서 관리합니다.
 
 ## 배포
 
-`npm run build` 결과는 `frontend/dist`입니다. FastAPI가 `/`, `/signals`, `/commercial`, `/traffic`에서 이 빌드를 제공하고, 같은 주소의 `/api/*`에서 API 요청을 처리합니다. [단일 서버 실행 및 Render 배포](../backend/README.md#단일-서버-실행-및-render-배포)
+`npm run build` 결과는 `frontend/dist`입니다. FastAPI가 `/`, `/signals`, `/commercial`, `/routes`, `/traffic`에서 이 빌드를 제공하고, 같은 주소의 `/api/*`에서 API 요청을 처리합니다. [단일 서버 실행 및 Render 배포](../backend/README.md#단일-서버-실행-및-render-배포)
 
 ## 검증 범위
 

@@ -29,7 +29,7 @@ export default function HomePage() {
  <a className="logo" href="#" aria-label="안성시"><img src={image2} alt="안성맞춤도시 안성 City of Masters" /></a>
  <div className="acts">
   <button type="button" className="abtn" id="btnLogin" disabled title="로그인 기능은 준비 중입니다"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.2" r="2.8"/><path d="M2.5 14c.6-3 3-4.4 5.5-4.4s4.9 1.4 5.5 4.4"/></svg>로그인</button>
-  <Link className="abtn" to="/traffic"><svg viewBox="0 0 16 16"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5V14"/></svg>지도로 이동</Link>
+  <Link className="abtn" to="/signals"><svg viewBox="0 0 16 16"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5V14"/></svg>지도로 이동</Link>
  </div>
 </div>
 <header className="hero">
@@ -50,7 +50,7 @@ export default function HomePage() {
    <h3>이동 데이터를 읽는 방법</h3>
    <p>시간대·요일·구간별 이동 흐름을 살펴 혼잡 구간과 보행·대중교통 접점을 함께 파악합니다.</p>
    <ul><li>시간대별 이동 흐름</li><li>구간별 혼잡 변화</li><li>신호등 신호 분석</li><li>상권 데이터 분석</li></ul>
-   <Link to="/signals">교통량 분석 보기 →</Link>
+   <Link to="/signals?view=optimizer">교통량 분석 보기 →</Link>
   </article>
   <article className="card">
    <div className="tag">상권 현황 안내 분석 서비스</div>

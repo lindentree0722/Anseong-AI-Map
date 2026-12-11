@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { latLngBounds, type LatLngTuple } from 'leaflet'
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { useApiData } from '../../../lib/use-api-data'
+import { useApiData } from '../../lib/use-api-data'
+import 'leaflet/dist/leaflet.css'
 
 type RoadNode = { id: string; name: string; lat: number; lng: number }
 type Options = { nodes: RoadNode[]; hours: number[] }
@@ -58,7 +59,7 @@ export default function RoutePlanner() {
   const selectedHour = hour || String(data?.hours.includes(8) ? 8 : data?.hours[0] ?? '')
 
   return <section className="panel route-planner" id="sample-route-planner">
-    <div className="panel-heading"><h2>멈춤 없는 길 · 경로 비교</h2><span className="source-badge">가상 데이터</span></div>
+    <div className="panel-heading"><h2>경로 비교</h2><span className="source-badge">가상 데이터</span></div>
     {options.result?.status === 'loading' && <p role="status">경로 선택 정보를 불러오는 중입니다…</p>}
     {options.result?.status === 'error' && <p role="alert">경로 선택 정보를 불러오지 못했습니다. <button onClick={options.retry}>다시 시도</button></p>}
     {data && data.nodes.length >= 2 && data.hours.length > 0 && <form onSubmit={event => {
